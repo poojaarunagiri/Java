@@ -1,0 +1,17 @@
+A3 – Data Access Object
+
+Common JDBC steps: obtain connection, prepare SQL, bind values, execute, map ResultSet, close resources, handle SQLException, and manage transactions.
+Differences: table/column names, key type, entity fields, SQL statements and row-to-object mapping.
+
+Generic interface:
+INTERFACE Dao<T, K>
+  insert(T entity)
+  findById(K id) RETURNS Optional<T>
+  findAll() RETURNS List<T>
+  update(T entity)
+  delete(K id)
+END INTERFACE
+
+StudentDao implements Dao<Student, Integer>. It maps Student.id -> student_id (primary key), Student.name -> student_name, Student.registerNumber -> register_no, and Student.email -> email. Use PreparedStatement and try-with-resources.
+
+Generic DAO reduces duplication and centralizes resource handling. Direct SQL in GUI/service classes is initially quick but duplicates logic, couples UI to schema, and makes testing and schema changes harder. Avoid over-generalizing complex domain queries.

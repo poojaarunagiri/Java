@@ -1,0 +1,48 @@
+A1 – Design a File Format
+
+Delimited text record (UTF-8; one record per line):
+passId|registerNumber|name|routeNumber|boardingStop|validityDate|amountPaid
+
+Example:
+P1001|192421186|Pooja|R12|Main Gate|2026-12-31|500.00
+
+Binary DataOutputStream layout (big-endian):
+writeUTF(passId), writeUTF(registerNumber), writeUTF(name), writeInt(routeNumber),
+writeUTF(boardingStop), writeUTF(validityDate), writeDouble(amountPaid).
+
+ADD PASS:
+INPUT pass fields
+VALIDATE required fields and amount >= 0
+OPEN file in append mode using UTF-8 buffered writer
+WRITE fields in delimiter-safe encoded form, then newline
+FLUSH and CLOSE
+REPORT success; on IOException report failure
+
+FIND PASS BY ID:
+INPUT targetId
+IF file does not exist THEN report missing file; RETURN null
+OPEN buffered reader
+WHILE a line is available
+  SPLIT line preserving empty fields
+  IF field count is not 7 THEN record damaged line and CONTINUE
+  TRY parse route number and amount; IF invalid THEN record damaged line and CONTINUE
+  IF passId equals targetId THEN RETURN parsed record
+END WHILE
+RETURN null; CLOSE reader
+
+LIST PASSES ON ROUTE:
+INPUT targetRoute
+IF file missing THEN report missing file; RETURN
+READ each line
+VALIDATE field count and numeric fields; skip and report invalid records
+IF routeNumber equals targetRoute THEN DISPLAY record
+CLOSE reader
+
+Damage and recovery:
+- Wrong field count / invalid numeric values: reject only that line, log its line number, continue.
+- Missing file: distinguish missing from empty; create it only for add operation.
+- Power loss during append: a final partial line may remain. Validate each line on read; use a temporary file plus atomic rename for full-file rewrites. For stronger durability, flush and sync the file descriptor where supported.
+
+Comparison:
+- Delimited text is inspectable and portable but needs parsing and escaping.
+- Fixed-length RandomAccessFile records support direct offset access O(1) by record number, but require fixed-width fields, padding and careful updates. Variable-length names make fixed layouts awkward.

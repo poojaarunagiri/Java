@@ -1,0 +1,1 @@
+Configure DatabaseConfig.java, run Database/setup.sql, add MySQL Connector/J, then call unsafeLogin and safeLogin with the same deliberately malformed test input. Use only this local test database and dummy credentials. Do not use real account passwords.

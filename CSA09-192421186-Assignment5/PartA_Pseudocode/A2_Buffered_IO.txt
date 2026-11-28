@@ -1,0 +1,16 @@
+A2 – Buffered I/O
+
+A 50 MiB file read one byte at a time makes approximately 52,428,800 Java read requests if each request asks for one byte. This is expensive because each call has method-call and often native/OS overhead.
+
+Buffered redesign:
+OPEN BufferedInputStream(FileInputStream(path), 64 KiB)
+SET byteCount = 0, lineCount = 0
+WHILE read(buffer) returns n >= 0
+  PROCESS only buffer[0..n-1], increment byteCount
+  INCREMENT lineCount for each newline byte
+CLOSE stream
+REPORT counts
+
+Buffering fetches a larger block per underlying read and serves many small reads from memory. It may add little benefit when the source is already an in-memory byte array, when the API already buffers, or when processing time dominates I/O.
+
+Files.readAllLines loads all decoded lines into a List<String>: convenient, but memory is O(file size plus object overhead). Streaming buffered reading uses O(buffer size) extra memory and is preferable for large logs. Both are O(n) time; measured time depends on storage, cache and decoding.

@@ -1,0 +1,8 @@
+A4 – Serialization Design
+
+- A live java.sql.Connection must be transient: it is a runtime resource, not serializable application state; reconnect after loading.
+- A password should not be serialized in plaintext. Prefer not to retain it; if unavoidable, store a salted password hash, not the original password.
+- Hostel -> Room -> Resident object references form an object graph. Serializing Hostel traverses reachable non-transient serializable objects; shared references are preserved within the stream and cycles are handled by object handles. Every reachable non-transient object must be serializable.
+- Adding phoneNumber changes the class schema. With compatible class evolution, a new field may deserialize to its default value; incompatible changes can cause InvalidClassException.
+- serialVersionUID identifies a serialization version and controls compatibility checks. Define it explicitly and plan migration.
+- CSV/JSON are more transparent, language-independent and easier to inspect/migrate, but need explicit schema/version handling and mapping. Java serialization is convenient for Java object graphs but is Java-specific and unsafe for untrusted input.

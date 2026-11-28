@@ -1,0 +1,20 @@
+A5 – Correctness and Safety
+
+TRANSFER ₹500:
+SET autoCommit = false
+TRY
+  UPDATE wallet SET balance = balance - 500 WHERE wallet_id = hostelId AND balance >= 500
+  IF affectedRows != 1 THEN THROW insufficient funds / missing wallet
+  UPDATE wallet SET balance = balance + 500 WHERE wallet_id = canteenId
+  IF affectedRows != 1 THEN THROW destination missing
+  COMMIT
+CATCH error
+  ROLLBACK
+  REPORT failure
+FINALLY restore connection settings and close resources
+
+An unsafe query built by concatenating user input can change SQL structure; crafted input may make a WHERE condition true or comment out the password condition. PreparedStatement binds user input as data, not SQL syntax:
+SELECT user_id FROM users WHERE username = ? AND password_hash = ?
+Bind both values with setString; compare a password hash using a suitable password-hashing scheme.
+
+One transaction makes both wallet updates atomic (both commit or neither). Two independent auto-commit updates can debit successfully and then fail before crediting, losing money.
